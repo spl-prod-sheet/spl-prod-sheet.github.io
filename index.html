@@ -112,6 +112,9 @@ header h1{font-size:clamp(32px,5vw,48px)}
 #ed .meta span{background:var(--soft);border-radius:99px;padding:4px 12px}
 #ed label.f,#ed .f{display:grid;gap:4px;font-size:14px;color:var(--mute)}
 #ed .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;display:block;width:100%;max-width:100%;min-width:0;text-align:start}
+input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and-time-value{text-align:start}
+@media(max-width:600px){#ed .two{gap:10px}}
 #ed input,#ed select,#ed textarea{width:100%}
 #ed textarea{line-height:1.5;resize:vertical;min-height:180px}
 #ed .dt{white-space:pre-wrap;color:var(--ink);font-size:17px;background:var(--soft);border-radius:10px;padding:14px 16px}
@@ -332,19 +335,18 @@ function closeEd(){if(location.hash.startsWith("#shoot-"))history.pushState("",d
 function hideEd(){if($("ed").contains(document.activeElement))document.activeElement.blur();$("ed").hidden=true;edId=null;document.body.style.overflow="";render()}
 function fillEd(){
   const t=findS(edId);if(!t){hideEd();return}
-  const st=STATUS.find(x=>x[0]===t.status)?.[1]||"";
   const dateTxt=t.date?pd(t.date).toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"}):"No shoot date yet";
   const sel=(arr,v)=>arr.map(([k,l])=>`<option value="${k}"${k===v?" selected":""}>${l}</option>`).join("");
   const crewHtml=admin
     ?data.team.map(m=>`<label><input type="checkbox" data-as="${esc(m.id)}"${ws(t).includes(m.id)?" checked":""}>${esc(m.name)}</label>`).join("")
     :ws(t).map(id=>`<span dir="auto">${esc(name(id))}</span>`).join("")||"<span>Not assigned yet</span>";
   $("edc").innerHTML=`<input class="tin" data-f="title" value="${esc(t.title)}" aria-label="Shoot name" dir="auto">
-<div class="meta"><span>${esc(st)}</span><span>${esc(dateTxt)}</span>${t.call?`<span>Call ${esc(t.call)}</span>`:""}${t.loc?`<span dir="auto">${esc(t.loc)}</span>`:""}</div>
-<div class="two"><label class="f">Location<input data-f="loc" value="${esc(t.loc||"")}" placeholder="e.g. Kingdom Arena, Riyadh" dir="auto"></label><label class="f">Call time<input type="time" data-f="call" value="${esc(t.call||"")}"></label></div>
-<label class="f">Details<textarea data-f="details" rows="8" placeholder="Brief, shot list, equipment, contacts, links…" dir="auto">${esc(t.details||"")}</textarea></label>
+<div class="meta"><span>${esc(dateTxt)}</span>${t.call?`<span>Call ${esc(t.call)}</span>`:""}${t.loc?`<span dir="auto">${esc(t.loc)}</span>`:""}</div>
+<div class="two"><label class="f">Shoot date<input type="date" data-f="date" value="${esc(t.date||"")}"></label><label class="f">Call time<input type="time" data-f="call" value="${esc(t.call||"")}"></label></div>
+<label class="f">Location<input data-f="loc" value="${esc(t.loc||"")}" placeholder="e.g. Kingdom Arena, Riyadh" dir="auto"></label>
 <div class="f">Crew${admin?"":" · assigned by the admin"}<div class="ppl">${crewHtml}</div></div>
+<label class="f">Details<textarea data-f="details" rows="8" placeholder="Brief, shot list, equipment, contacts, links…" dir="auto">${esc(t.details||"")}</textarea></label>
 <div class="f">Colour on the calendar<div class="sw"><button class="swb auto${okc(t.color)?"":" on"}" data-c="">Default</button>${COLORS.map(c=>`<button class="swb${t.color===c?" on":""}" data-c="${c}" style="background:${c}" aria-label="Colour ${c}"></button>`).join("")}<label class="swb cu${okc(t.color)&&!COLORS.includes(t.color)?" on":""}" aria-label="Custom colour" style="${okc(t.color)&&!COLORS.includes(t.color)?"background:"+t.color:""}">+<input type="color" data-cc value="${okc(t.color)?t.color:"#ffe600"}"></label></div></div>
-<div class="two"><label class="f">Shoot date<input type="date" data-f="date" value="${esc(t.date||"")}"></label><label class="f">Status<select data-f="status">${sel(STATUS,t.status)}</select></label></div>
 <div class="act"><button class="dl" data-dl>${delArm?"Tap again to delete":"Delete shoot"}</button><button class="ok" data-close>Back to calendar</button></div>`;
 }
 $("ed").addEventListener("click",e=>{
