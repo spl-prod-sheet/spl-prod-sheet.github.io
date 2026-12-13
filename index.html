@@ -112,6 +112,8 @@ header h1{font-size:clamp(32px,5vw,48px)}
 #ed .meta span{background:var(--soft);border-radius:99px;padding:4px 12px}
 #ed label.f,#ed .f{display:grid;gap:4px;font-size:14px;color:var(--mute)}
 #ed .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#ed .grp3{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:12px;background:#0d0d0d;border:1px solid var(--line);border-radius:12px;padding:14px}
+@media(max-width:600px){#ed .grp3{grid-template-columns:minmax(0,1fr)}}
 input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;display:block;width:100%;max-width:100%;min-width:0;text-align:start}
 input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and-time-value{text-align:start}
 @media(max-width:600px){#ed .two{gap:10px}}
@@ -341,13 +343,11 @@ function fillEd(){
     ?data.team.map(m=>`<label><input type="checkbox" data-as="${esc(m.id)}"${ws(t).includes(m.id)?" checked":""}>${esc(m.name)}</label>`).join("")
     :ws(t).map(id=>`<span dir="auto">${esc(name(id))}</span>`).join("")||"<span>Not assigned yet</span>";
   $("edc").innerHTML=`<input class="tin" data-f="title" value="${esc(t.title)}" aria-label="Shoot name" dir="auto">
-<div class="meta"><span>${esc(dateTxt)}</span>${t.call?`<span>Call ${esc(t.call)}</span>`:""}${t.loc?`<span dir="auto">${esc(t.loc)}</span>`:""}</div>
-<div class="two"><label class="f">Shoot date<input type="date" data-f="date" value="${esc(t.date||"")}"></label><label class="f">Call time<input type="time" data-f="call" value="${esc(t.call||"")}"></label></div>
-<label class="f">Location<input data-f="loc" value="${esc(t.loc||"")}" placeholder="e.g. Kingdom Arena, Riyadh" dir="auto"></label>
+<div class="grp3"><label class="f">Shoot date<input type="date" data-f="date" value="${esc(t.date||"")}"></label><label class="f lo">Location<input data-f="loc" value="${esc(t.loc||"")}" placeholder="e.g. Kingdom Arena, Riyadh" dir="auto"></label></div>
 <div class="f">Crew${admin?"":" · assigned by the admin"}<div class="ppl">${crewHtml}</div></div>
 <label class="f">Details<textarea data-f="details" rows="8" placeholder="Brief, shot list, equipment, contacts, links…" dir="auto">${esc(t.details||"")}</textarea></label>
 <div class="f">Colour on the calendar<div class="sw"><button class="swb auto${okc(t.color)?"":" on"}" data-c="">Default</button>${COLORS.map(c=>`<button class="swb${t.color===c?" on":""}" data-c="${c}" style="background:${c}" aria-label="Colour ${c}"></button>`).join("")}<label class="swb cu${okc(t.color)&&!COLORS.includes(t.color)?" on":""}" aria-label="Custom colour" style="${okc(t.color)&&!COLORS.includes(t.color)?"background:"+t.color:""}">+<input type="color" data-cc value="${okc(t.color)?t.color:"#ffe600"}"></label></div></div>
-<div class="act"><button class="dl" data-dl>${delArm?"Tap again to delete":"Delete shoot"}</button><button class="ok" data-close>Back to calendar</button></div>`;
+<div class="act"><button class="dl" data-dl>${delArm?"Tap again to delete":"Delete shoot"}</button></div>`;
 }
 $("ed").addEventListener("click",e=>{
   if(e.target.closest("[data-close]")){closeEd();return}
@@ -423,7 +423,7 @@ function notify(t,ids){
   const ms=ids.map(id=>data.team.find(m=>m.id===id)).filter(Boolean);if(!ms.length)return;
   const due=t.date?pd(t.date).toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"}):"to be confirmed";
   const link=location.origin+location.pathname+"#shoot-"+t.id;
-  const msg=n=>`Hi ${n}, you've been added to a shoot:\n\n*${t.title}*\nShoot date: ${due}${t.call?"\nCall time: "+t.call:""}${t.loc?"\nLocation: "+t.loc:""}\n\nDetails: ${link}`;
+  const msg=n=>`Hi ${n}, you've been added to a shoot:\n\n*${t.title}*\nShoot date: ${due}${t.loc?"\nLocation: "+t.loc:""}\n\nDetails: ${link}`;
   const emails=ms.map(m=>contacts[m.id]?.email).filter(e=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e||""));
   const one=ms.length===1?ms[0]:null,ph=one?(contacts[one.id]?.phone||"").replace(/\D/g,"").replace(/^00/,""):"";
   const mail=emails.length?`mailto:${emails.join(",")}?subject=${encodeURIComponent("New shoot: "+t.title)}&body=${encodeURIComponent(msg(one?one.name:"team").replace(/\*/g,""))}`:null;
