@@ -74,7 +74,6 @@ header h1{font-size:clamp(32px,5vw,48px)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;flex:1}
 .chip{font-weight:500;padding:0 14px;min-height:36px;border-radius:99px;font-size:15px}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-#q{width:200px}
 
 /* add form */
 .add{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding-block:16px}
@@ -162,7 +161,6 @@ header h1{font-size:clamp(32px,5vw,48px)}
 
 <section class="wrap tools" aria-label="Filters">
   <div class="chips" id="people"></div>
-  <input id="q" type="search" placeholder="Search shoots" aria-label="Search shoots">
 </section>
 
 <section class="add" id="addSec"><div class="wrap">
@@ -295,8 +293,7 @@ function render(){
   const t0=today();
   if(who!=="all"&&!data.team.some(m=>m.id===who))who="all";
   $("people").innerHTML=[["all","Everyone"],...data.team.map(m=>[m.id,m.name])].map(([id,l])=>`<button class="chip" data-who="${esc(id)}" aria-pressed="${who===id}">${esc(l)}</button>`).join("");
-  const q=$("q").value.trim().toLowerCase();
-  const vis=data.shoots.filter(t=>(who==="all"||ws(t).includes(who))&&(!q||[t.title,t.loc,t.details,crew(t)].join(" ").toLowerCase().includes(q)));
+  const vis=data.shoots.filter(t=>who==="all"||ws(t).includes(who));
 
   const y=cm.getFullYear(),m=cm.getMonth();
   $("calT").textContent=cm.toLocaleDateString("en-GB",{month:"long",year:"numeric"});
@@ -387,7 +384,6 @@ $("cal").addEventListener("dragend",()=>{dragId=null;document.querySelectorAll("
 
 /* ---------- filters ---------- */
 $("people").addEventListener("click",e=>{const b=e.target.closest("[data-who]");if(b){who=b.dataset.who;render()}});
-$("q").addEventListener("input",render);
 
 /* ---------- add form ---------- */
 function pickVal(){return[...document.querySelectorAll("#fWhoList input:checked")].map(i=>i.value)}
